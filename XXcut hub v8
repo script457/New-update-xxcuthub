@@ -1,0 +1,200 @@
+-- XXcut Hub v8
+-- Rayfield UI
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "XXcut Hub v8",
+   LoadingTitle = "XXcut Hub",
+   LoadingSubtitle = "v8",
+   ConfigurationSaving = {
+      Enabled = false
+   }
+})
+
+-- Tabs
+local PlayerTab = Window:CreateTab("Player", 4483362458)
+local CombatTab = Window:CreateTab("Combat", 4483362458)
+local FunTab = Window:CreateTab("Fun", 4483362458)
+local AdminTab = Window:CreateTab("Admin", 4483362458)
+
+-- SPEED
+PlayerTab:CreateSlider({
+   Name = "Speed",
+   Range = {16, 500},
+   Increment = 5,
+   CurrentValue = 16,
+   Callback = function(Value)
+      game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = Value
+   end,
+})
+
+-- JUMP POWER
+PlayerTab:CreateSlider({
+   Name = "Jump Power",
+   Range = {50, 500},
+   Increment = 5,
+   CurrentValue = 50,
+   Callback = function(Value)
+      game.Players.LocalPlayer.Character.Humanoid.JumpPower = Value
+   end,
+})
+
+-- FLY
+PlayerTab:CreateButton({
+   Name = "Fly",
+   Callback = function()
+      loadstring(game:HttpGet("https://pastebin.com/raw/6Q8n6kQK"))()
+   end,
+})
+
+-- AIMBOT
+CombatTab:CreateToggle({
+   Name = "Aimbot",
+   CurrentValue = false,
+   Callback = function(Value)
+      _G.AimbotEnabled = Value
+   end,
+})
+
+-- SIMPLE AIMBOT LOOP
+game:GetService("RunService").RenderStepped:Connect(function()
+   if _G.AimbotEnabled then
+      local player = game.Players.LocalPlayer
+      local closest = nil
+      local dist = math.huge
+
+      for i,v in pairs(game.Players:GetPlayers()) do
+         if v ~= player and v.Character and v.Character:FindFirstChild("Head") then
+            local mag = (v.Character.Head.Position - player.Character.Head.Position).Magnitude
+            if mag < dist then
+               dist = mag
+               closest = v
+            end
+         end
+      end
+
+      if closest then
+         workspace.CurrentCamera.CFrame =
+         CFrame.new(workspace.CurrentCamera.CFrame.Position, closest.Character.Head.Position)
+      end
+   end
+end)
+
+-- SPIN
+FunTab:CreateButton({
+   Name = "Spin",
+   Callback = function()
+      game.Players.LocalPlayer.Character.HumanoidRootPart.RotVelocity = Vector3.new(0,100,0)
+   end,
+})
+
+-- UNSPIN
+FunTab:CreateButton({
+   Name = "Unspin",
+   Callback = function()
+      game.Players.LocalPlayer.Character.HumanoidRootPart.RotVelocity = Vector3.new(0,0,0)
+   end,
+})
+
+-- INVISIBLE
+FunTab:CreateButton({
+   Name = "Invisible",
+   Callback = function()
+      for i,v in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
+         if v:IsA("BasePart") then
+            v.Transparency = 1
+         end
+      end
+   end,
+})
+
+-- KICK PLAYER
+AdminTab:CreateButton({
+   Name = "Kick Random Player",
+   Callback = function()
+      local players = game.Players:GetPlayers()
+      for i,v in pairs(players) do
+         if v ~= game.Players.LocalPlayer then
+            v:Kick("Kicked by XXcut Hub v8")
+            break
+         end
+      end
+   end,
+})
+
+-- ITEM SPAWNER (example)
+AdminTab:CreateButton({
+   Name = "Spawn Sword",
+   Callback = function()
+      local tool = Instance.new("Tool")
+      tool.Name = "XXcut Sword"
+      tool.Parent = game.Players.LocalPlayer.Backpack
+   end,
+})-- XXcut Hub v8 Command Bar
+
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "XXcutCommandBar"
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- Frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(1,0,0,50)
+frame.Position = UDim2.new(0,0,-0.1,0)
+frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+frame.Parent = gui
+
+-- TextBox
+local box = Instance.new("TextBox")
+box.Size = UDim2.new(0.6,0,0,35)
+box.Position = UDim2.new(0.2,0,0.5,-17)
+box.PlaceholderText = "Enter Command..."
+box.Text = ""
+box.TextColor3 = Color3.fromRGB(255,255,255)
+box.BackgroundColor3 = Color3.fromRGB(40,40,40)
+box.Parent = frame
+
+-- Smooth open animation
+local TweenService = game:GetService("TweenService")
+local tween = TweenService:Create(
+	frame,
+	TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+	{Position = UDim2.new(0,0,0,0)}
+)
+tween:Play()
+
+-- Commands
+box.FocusLost:Connect(function(enter)
+	if not enter then return end
+	
+	local text = box.Text:lower()
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	
+	if text == ":speed 100" then
+		hum.WalkSpeed = 100
+	end
+	
+	if text == ":jump 200" then
+		hum.JumpPower = 200
+	end
+	
+	if text == ":spin" then
+		char.HumanoidRootPart.RotVelocity = Vector3.new(0,100,0)
+	end
+	
+	if text == ":unspin" then
+		char.HumanoidRootPart.RotVelocity = Vector3.new(0,0,0)
+	end
+	
+	if text == ":invisible" then
+		for _,v in pairs(char:GetDescendants()) do
+			if v:IsA("BasePart") then
+				v.Transparency = 1
+			end
+		end
+	end
+	
+	box.Text = ""
+end)
